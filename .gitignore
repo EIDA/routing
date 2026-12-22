@@ -6,3 +6,10 @@ doc/.build/
 *.bck
 .ropeproject
 .idea
+
+# Great Docs build output
+/docs/_quarto/
+/docs/_site/
+/docs/.cache/
+/.great-docs-build/
+/.great-docs/

@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient
-from routing import routingws
+from routing.routing import routingws
 
 client = TestClient(routingws)
 

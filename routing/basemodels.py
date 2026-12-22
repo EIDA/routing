@@ -20,8 +20,7 @@ from pydantic import constr
 from pydantic import Field
 from pydantic import model_validator
 from datetime import datetime
-from typing import Union
-from typing import List
+from typing import Union, List
 from fnmatch import fnmatch
 from pydantic import RootModel
 

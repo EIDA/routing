@@ -16,31 +16,15 @@ any later version.
 """
 import json
 import uvicorn
-from fastapi import FastAPI
-from fastapi import Response
-from fastapi.responses import HTMLResponse
-from fastapi.responses import PlainTextResponse
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, JSONResponse
 import os
-from datetime import datetime
-from datetime import date
-from datetime import timedelta
+from datetime import datetime, date, timedelta
 import logging
 import configparser
-from basemodels import Stream
-from basemodels import TW
-from basemodels import GeoRectangle
-from utils import RequestMerge
-from utils import RoutingCache
-from utils import RoutingException
-from utils import str2date
-from utils import lsNSLC
-from utils import applyFormat
-from utils import __version__
-from typing import Union
-from typing import List
-from typing import Literal
-
+from routing.basemodels import Stream, TW, GeoRectangle
+from routing.utils import RequestMerge, RoutingCache, RoutingException, lsNSLC, applyFormat, __version__
+from typing import Union, List, Literal
 
 
 class XMLResponse(Response):
