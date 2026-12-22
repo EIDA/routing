@@ -31,12 +31,12 @@ from urllib.parse import urlparse
 from urllib.error import URLError
 from typing import List
 from typing import Tuple
-from basemodels import Station
-from basemodels import GeoRectangle
-from basemodels import TW
-from basemodels import Stream
-from basemodels import Route
-from basemodels import VirtualNetworks
+from routing.basemodels import Station
+from routing.basemodels import GeoRectangle
+from routing.basemodels import TW
+from routing.basemodels import Stream
+from routing.basemodels import Route
+from routing.basemodels import VirtualNetworks
 
 
 __version__ = "1.3.0a1"

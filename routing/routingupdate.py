@@ -26,14 +26,14 @@ import json
 import datetime
 from pprint import pprint
 from urllib.parse import urlparse
-from utils import addremote
-from utils import addroutes
-from utils import addvirtualnets
-from utils import cachestations
-from utils import FDSNRules
-from utils import RequestMerge
-from utils import replacelast
-from routing import Config
+from routing.utils import addremote
+from routing.utils import addroutes
+from routing.utils import addvirtualnets
+from routing.utils import cachestations
+from routing.utils import FDSNRules
+from routing.utils import RequestMerge
+from routing.utils import replacelast
+from routing.routing import Config
 
 
 def mergeRoutes(fileroutes: str, synchrolist: str, allowOverlaps: bool = False):
