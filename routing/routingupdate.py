@@ -18,6 +18,7 @@ any later version.
 """
 
 import os
+import shutil
 import argparse
 import logging
 import pickle
@@ -89,6 +90,26 @@ table is saved under the same filename plus ``.bin`` (e.g. routing.xml.bin).
                              routingtable=ptRT, allowOverlaps=allowOverlaps)
             ptVN = addvirtualnets(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()),
                                   vnTable=ptVN)
+            try:
+                # Do a dryrun first to validate tha tall modifications can be done
+                addroutes(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()), dryrun=True,
+                          routingtable=ptRT, allowOverlaps=allowOverlaps)
+                addvirtualnets(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()), dryrun=True,
+                               vnTable=ptVN)
+                # Do the real update
+                ptRT = addroutes(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()),
+                                 routingtable=ptRT, allowOverlaps=allowOverlaps)
+                ptVN = addvirtualnets(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()),
+                                      vnTable=ptVN)
+            except Exception:
+                msg = 'Failure updating routing information from %s. Recovering from backup.' % (dcid,)
+                logs.error(msg)
+                shutil.copy(os.path.expanduser('~/routing/data/routing-%s.xml.bck' % dcid.strip()), os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()))
+                # Do the real update
+                ptRT = addroutes(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()),
+                                 routingtable=ptRT, allowOverlaps=allowOverlaps)
+                ptVN = addvirtualnets(os.path.expanduser('~/routing/data/routing-%s.xml' % dcid.strip()),
+                                      vnTable=ptVN)
 
         if os.path.exists(os.path.expanduser('~/routing/data/routing-%s.json' % dcid.strip())):
             print('Adding REMOTE data center information from %s' % dcid)
@@ -137,7 +158,7 @@ table is saved under the same filename plus ``.bin`` (e.g. routing.xml.bin).
         pprint(ptVN)
         pprint(eidaDCs)
 
-    with open(os.path.expanduser('%s.bin') % fileroutes, 'wb') as finalRoutes:
+    with open('./%s.bin' % fileroutes, 'wb') as finalRoutes:
         pickle.dump((ptRT, stationTable, ptVN, eidaDCs), finalRoutes)
         logs.info('Routes in main Routing Table: %s\n' % len(ptRT))
         logs.info('Stations cached: %s\n' %

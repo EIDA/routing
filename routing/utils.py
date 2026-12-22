@@ -474,7 +474,7 @@ def cachestations(routingtable: dict, stationtable: dict):
                 stationtable[service][st] = result
 
 
-def addvirtualnets(filename: str, **kwargs) -> dict:
+def addvirtualnets(filename: str, dryrun: bool = False, **kwargs) -> dict:
     """Read the routing file in XML format and store its VNs in memory.
 
     All information related to virtual networks is read into a dictionary. Only
@@ -484,9 +484,12 @@ def addvirtualnets(filename: str, **kwargs) -> dict:
 
     :param filename: File with virtual networks to add to the routing table.
     :type filename: str
+    :param dryrun: If this is set, parse all the file and do all the checks, but skip any modification
+    :type dryrun: bool
     :param **kwargs: See below
     :returns: Updated table containing aliases from the input file.
     :rtype: dict
+    :raises Exception: An exception is raised to signal a higher level that data should be read from somewhere else.
 
     :Keyword Arguments:
         * *vnTable* (``dict``) Table with virtual networks where aliases should be added.
@@ -502,7 +505,7 @@ def addvirtualnets(filename: str, **kwargs) -> dict:
     except Exception:
         msg = 'Error: %s could not be opened.\n'
         logs.error(msg % filename)
-        return ptvn
+        raise Exception(msg % filename)
 
     # Traverse through the virtual networks
     # get an iterable
@@ -510,7 +513,7 @@ def addvirtualnets(filename: str, **kwargs) -> dict:
         context = ET.iterparse(vnHandle, events=("start", "end"))
     except IOError as e:
         logs.error(str(e))
-        return ptvn
+        raise Exception(str(e))
 
     # turn it into an iterator
     context = iter(context)
@@ -525,7 +528,7 @@ def addvirtualnets(filename: str, **kwargs) -> dict:
     if root.tag[-len('routing'):] != 'routing':
         msg = 'The file parsed seems not to be a routing file (XML).\n'
         logs.error(msg)
-        return ptvn
+        raise Exception(msg)
 
     # Extract the namespace from the root node
     namesp = root.tag[:-len('routing')]
@@ -606,12 +609,13 @@ def addvirtualnets(filename: str, **kwargs) -> dict:
                         msg = 'Error while converting END attribute.\n'
                         logs.warning(msg)
 
-                    if vnCode not in ptvn:
-                        ptvn[vnCode] = [(Stream(n=net, s=sta, l=loc, c=cha),
-                                         TW(start=startD, end=endD))]
-                    else:
-                        ptvn[vnCode].append((Stream(n=net, s=sta, l=loc, c=cha),
-                                             TW(start=startD, end=endD)))
+                    if not dryrun:
+                        if vnCode not in ptvn:
+                            ptvn[vnCode] = [(Stream(n=net, s=sta, l=loc, c=cha),
+                                             TW(start=startD, end=endD))]
+                        else:
+                            ptvn[vnCode].append((Stream(n=net, s=sta, l=loc, c=cha),
+                                                 TW(start=startD, end=endD)))
 
                     stream.clear()
 
@@ -622,7 +626,7 @@ def addvirtualnets(filename: str, **kwargs) -> dict:
     return ptvn
 
 
-def addroutes(filename: str, **kwargs) -> dict:
+def addroutes(filename: str, dryrun: bool = False, **kwargs) -> dict:
     """Read the routing file in XML format and store it in memory.
 
     All the routing information is read into a dictionary. Only the
@@ -632,9 +636,12 @@ def addroutes(filename: str, **kwargs) -> dict:
 
     :param filename: File with routes to add the the routing table.
     :type filename: str
+    :param dryrun: If this is set, parse all the file and do all the checks, but skip any modification
+    :type dryrun: bool
     :param **kwargs: See below
     :returns: Updated routing table containing routes from the input file.
     :rtype: dict
+    :raises Exception: An exception is raised to signal a higher level that data should be read from somewhere else.
 
     :Keyword Arguments:
         * *routingtable* (``dict``) Routing Table where routes should be added to.
@@ -648,8 +655,8 @@ def addroutes(filename: str, **kwargs) -> dict:
     # Default value is NOT to allow overlapping streams
     allowOverlaps = kwargs.get('allowOverlaps', False)
 
-    logs.info('Overlaps between routes will ' +
-              ('' if allowOverlaps else 'NOT ' + 'be allowed'))
+    logs.debug('Overlaps between routes will ' +
+               ('' if allowOverlaps else 'NOT ' + 'be allowed'))
 
     with open(filename, 'r', encoding='utf-8') as testFile:
         # Parse the routing file
@@ -660,7 +667,7 @@ def addroutes(filename: str, **kwargs) -> dict:
         except IOError:
             msg = 'Error: %s could not be parsed. Skipping it!\n' % filename
             logs.error(msg)
-            return ptrt
+            raise Exception(msg)
 
         # turn it into an iterator
         context = iter(context)
@@ -696,7 +703,7 @@ def addroutes(filename: str, **kwargs) -> dict:
             msg = '%s seems not to be a routing file (XML). Skipping it!\n' \
                   % filename
             logs.error(msg)
-            return ptrt
+            raise Exception(msg)
 
         # Extract the namespace from the root node
         namesp = root.tag[:-len('routing')]
@@ -712,7 +719,7 @@ def addroutes(filename: str, **kwargs) -> dict:
 
                     # Extract the location code
                     try:
-                        locationCode = route.get('locationCode')
+                        locationCode = route.get('locationCode', default='*')
                         if len(locationCode) == 0:
                             locationCode = '*'
 
@@ -728,7 +735,7 @@ def addroutes(filename: str, **kwargs) -> dict:
 
                     # Extract the network code
                     try:
-                        networkCode = route.get('networkCode')
+                        networkCode = route.get('networkCode', default='*')
                         if len(networkCode) == 0:
                             networkCode = '*'
 
@@ -744,7 +751,7 @@ def addroutes(filename: str, **kwargs) -> dict:
 
                     # Extract the station code
                     try:
-                        stationCode = route.get('stationCode')
+                        stationCode = route.get('stationCode', default='*')
                         if len(stationCode) == 0:
                             stationCode = '*'
 
@@ -760,7 +767,7 @@ def addroutes(filename: str, **kwargs) -> dict:
 
                     # Extract the stream code
                     try:
-                        streamCode = route.get('streamCode')
+                        streamCode = route.get('streamCode', default='*')
                         if len(streamCode) == 0:
                             streamCode = '*'
 
@@ -846,13 +853,15 @@ def addroutes(filename: str, **kwargs) -> dict:
                                         addIt = False
                                     break
 
-                            if addIt:
-                                ptrt[st].append(rt)
-                            else:
-                                logs.warning('Skip %s - %s\n' % (st, rt))
+                            if not dryrun:
+                                if addIt:
+                                    ptrt[st].append(rt)
+                                else:
+                                    logs.warning('Skip %s - %s\n' % (st, rt))
 
                         except KeyError:
-                            ptrt[st] = [rt]
+                            if not dryrun:
+                                ptrt[st] = [rt]
                         serv.clear()
 
                     route.clear()
@@ -860,8 +869,9 @@ def addroutes(filename: str, **kwargs) -> dict:
                 root.clear()
 
     # Order the routes by priority
-    for keyDict in ptrt:
-        ptrt[keyDict] = sorted(ptrt[keyDict])
+    if not dryrun:
+        for keyDict in ptrt:
+            ptrt[keyDict] = sorted(ptrt[keyDict])
 
     return ptrt
 
@@ -891,27 +901,35 @@ def addremote(filename: str, url: str, method: str = 'localconfig'):
 
     blockSize = 4096 * 100
 
-    filename = filename + '.download'
+    dwld_file = filename + '.download'
 
     try:
-        os.remove(filename)
-        logs.debug('Successfully removed %s\n' % filename)
+        os.remove(dwld_file)
+        logs.debug('Successfully removed %s\n' % dwld_file)
     except Exception:
         pass
 
-    # Connect to the proper Routing-WS
+    # Routing Service or files?
+    if url.endswith('.xml') and method == 'dc':
+        url = replacelast(url, '.xml', '.json')
+    elif not url.endswith('.xml'):
+        url += '/%s' % method
+    else:
+        pass
+
+    # Connect to the proper Routing-WS or file
     try:
         if url.startswith('http://') or url.startswith('https://'):
             # Prepare Request
-            req = ul.Request(url + '/%s' % method)
+            req = ul.Request(url)
             # Customize the default User-Agent header value:
-            req.add_header('User-Agent', 'Routing Service/' + __version__)
+            req.add_header('User-Agent', 'RoutingService/' + __version__)
             u = ul.urlopen(req)
         else:
             u = open(url, 'r')
 
-        with open(filename, 'w', encoding='utf-8') as routeExt:
-            logs.debug('%s opened\n%s:' % (filename, url))
+        with open(dwld_file, 'w', encoding='utf-8') as routeExt:
+            logs.debug('%s opened\n%s:' % (dwld_file, url))
             # Read the data in blocks of predefined size
             buf = u.read(blockSize)
             if isinstance(buf, bytes):
@@ -932,56 +950,23 @@ def addremote(filename: str, url: str, method: str = 'localconfig'):
             logs.warning('URL non valid: %s/%s - Reason: %s' % (url, method, e.reason))
         elif hasattr(e, 'code'):
             logs.warning('URL non valid: Error code: %s', e.code)
-        logs.warning('Retrying with a static configuration file')
-
-        # TODO Think a way to do this better
-        if method == 'dc':
-            url = replacelast(url, '.xml', '.json')
-
-        # Prepare Request without the "localconfig" method
-        req = ul.Request(url)
-        # Customize the default User-Agent header value:
-        req.add_header('User-Agent', 'Routing Service/' + __version__)
+        # There was an error, so try to recover BCK and copy to the expected output
+        # to simulate a normal data workflow
         try:
-            u = ul.urlopen(req)
+            os.replace(filename, dwld_file)
+            logs.debug('Try to use original data from %s\n' % (filename,))
+        except Exception:
+            pass
 
-            with open(filename, 'w', encoding='utf-8') as routeExt:
-                logs.debug('%s opened\n%s:' % (filename, url))
-                # Read the data in blocks of predefined size
-                buf = u.read(blockSize).decode('utf-8')
-                while len(buf):
-                    logs.debug('.')
-                    # Return one block of data
-                    routeExt.write(buf)
-                    buf = u.read(blockSize).decode('utf-8')
-
-                # Close the connection to avoid overloading the server
-                u.close()
-        except URLError as e:
-            if hasattr(e, 'reason'):
-                logs.error('URL non valid: %s - Reason: %s' % (url, e.reason))
-            elif hasattr(e, 'code'):
-                logs.error('URL non valid: Error code: %s', e.code)
-            # I have to return because there is no data. Otherwise, the old
-            # data will be removed (see below).
-            return
-
-    name = filename[:- len('.download')]
     try:
-        os.remove(name + '.bck')
-        logs.debug('Successfully removed %s\n' % (name + '.bck'))
+        os.replace(filename, filename + '.bck')
+        logs.debug('Successfully renamed %s to %s.bck\n' % (filename, filename+'.bck'))
     except Exception:
         pass
 
     try:
-        os.rename(name, name + '.bck')
-        logs.debug('Successfully renamed %s to %s.bck\n' % (name, name))
-    except Exception:
-        pass
-
-    try:
-        os.rename(filename, name)
-        logs.debug('Successfully renamed %s to %s\n' % (filename, name))
+        os.replace(dwld_file, filename)
+        logs.debug('Successfully renamed %s to %s\n' % (dwld_file, filename))
     except Exception:
         raise Exception('Could not create the final version of %s.xml' %
                         os.path.basename(filename))
