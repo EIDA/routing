@@ -1,0 +1,30 @@
+---
+title: "Examples"
+guide-section: "Running the Service"
+---
+
+In the case of performing a request via the ``GET`` method, the parameters
+must be given in the usual way. Namely, ::
+
+ http://server_url?key1=value1&key2=value2
+
+But in the case that the parameters should be passed via a ``POST`` method,
+the following format is expected. The first lines can be used to pass the
+parameters not related to streams or timewindows (service, format, alternative)
+with one key=value clause per line. For instance, ::
+
+ service=station
+
+For the six parameters used to select streams and timewindows, one stream/
+timewindow pair is expected per line and the format must be: ::
+
+ net sta loc cha start end
+
+If there is no defined time window, an empty string should be given as '' or "".
+
+.. warning:: The separation of a request in more than one URL/parameters can be
+             avoided by a client who performs an expansion of the wildcards
+             before contacting this service. However, in some complex cases it
+             could also happen that a stream is stored in two different data
+             centers depending on the time window. In this case, it is
+             unavoidable to split the request in more than one data center.

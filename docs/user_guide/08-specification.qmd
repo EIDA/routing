@@ -1,0 +1,79 @@
+---
+title: "Endpoints Specification"
+guide-section: "Running the Service"
+---
+
+The ``application.wadl`` method returns a WADL (web application description
+layer) description of the interface using the MIME type
+`application/xml`. Any parameters submitted to the method will be ignored. The
+WADL describes all parameters supported by this implementation and can be used
+as an automatic way to determine methods and parameters supported by this
+service. This information is generated on the fly.
+
+Version of the software
+^^^^^^^^^^^^^^^^^^^^^^^
+
+The ``version`` method returns the implementation version as a simple text
+string using the MIME type `text/plain`. Any parameters submitted to the method
+will be ignored. This scheme follows the FDSN web services approach.
+
+The service is versioned according the following three-digit (x.y.z) pattern: ::
+
+   SpecMajor.SpecMinor.Implementation
+
+
+where the fields have the following meaning:
+
+ #. `SpecMajor`: The major specification version, all implementations sharing
+    this `SpecMajor` value will be backwards compatible with all prior releases.
+    Values are integers starting at 1.
+ #. `SpecMinor`: The minor specification version, incremented when optional
+    parameters or behavior is added to the previous specification but backwards
+    compatibility is maintained with the previous major versions, i.e. all
+    1.y.z service versions will be compatible with version 1.0. Values are
+    integers starting at 0.
+ #. `Implementation`: The implementation version, an integer identifier
+    specific to the data center implementation. Useful to track service updates
+    for bug fixes, etc. but with no implication on conformance to the
+    specification.
+
+Together the `SpecMajor` and `SpecMinor` versions imply a minimum expected
+behavior of a given service. This versioning scheme allows clients to expect
+specific behavior based on the `SpecMajor` version, while allowing the extension
+of the service with optional parameters and maintaining backwards compatibility.
+Each version number is service specific, there is no implication that
+`SpecMajor` version numbers across services (from EIDA or FDSN) are related.
+
+Endpoints from which data have been imported
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The ``endpoints`` method returns a list of URLs pointing to the Routing Services (or static file) from the endpoints, which contribute with routes for this Routing Service. The MIME type of the returned value is
+`text/plain`.
+
+Exporting routes
+^^^^^^^^^^^^^^^^
+
+The ``localconfig`` method reads the content of the ``routing.xml`` file and
+returns it when this method is invoked. The MIME type of the returned value is
+`text/xml`.
+
+.. seealso:: :ref:`Importing remote routes <importing_remote_routes>`
+
+The ``globalconfig`` method reads all available routes and exports them to a JSON schema which has been approved by the FDSN. The MIME type of the returned value is
+`application/json`.
+
+The ``query`` method is the most important and complex endpoint. It will be fully described in the next section.
+
+When the method `info` is invoked a description about the information handled
+by the Routing Service should be returned. The answer must be of MIME type
+`text/plain` and actually is a text-free output. However, in the first lines
+it is expected to be specified which information can we find by querying the
+service. For instance, ::
+
+ All Networks from XYZ institution
+ Stations in Indonesia
+ Stations in San Francisco
+
+ Other comments and descriptions that could be of interest of the user.
+
+Any parameter passed to this method will be ignored.

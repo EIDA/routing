@@ -1,0 +1,30 @@
+---
+title: "Caching Stations"
+guide-section: "Running the Service"
+---
+
+Once all the routes have been imported, all instances of Station-WS are queried
+with the available routes in order to get a list of stations and their
+locations. The main purpose of this is to improve the querying capabilities of
+the Routing Service in the following two use cases.
+
+  * Locations will be used to allow the usage of the FDSN parameters: `minlat`,
+    `maxlat`, `minlon`, and `maxlon`. These can be used to define a rectangular
+    area and **discover** all stations present. This functionality was not
+    possible with the previous version of the Service, as no information
+    related to the streams was saved.
+
+  * The case where the station names are needed is quite different. It had been
+    detected that some queries contained the station name (e.g. sta=XYZ) but no
+    information about the network. This could be usual when a user remembers
+    the name of the station, which is associated with a location or village,
+    but does not pay attention to the network to which it belongs. As many
+    routes have a configuration like NETCODE.*.*.*, there was no way to know
+    if the station belonged to that network or not. Meaning that in most of the
+    cases, this resulted in the Routing Service sending the user almost **all**
+    the available routes to further discover where the station is. This type of
+    routes are very practical for the Administrator of the service, but less
+    useful for the user in cases like this. The solution was to create an
+    automatic cache of the station names, so that the Administrator can still
+    configure very short routes, while the user can use more precise filters in
+    his/her request.

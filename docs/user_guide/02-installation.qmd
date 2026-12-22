@@ -1,0 +1,18 @@
+---
+title: "Installation"
+guide-section: "Installation"
+---
+
+Download the tar file / source from the GEOFON web page at http://geofon.gfz-potsdam.de/software.
+
+.. note ::
+    Nightly builds can be downloaded from Github (https://github.com/EIDA/routing.git).
+
+Untar into a suitable directory visible to the web server,
+such as `/var/www/eidaws/routing/1/` ::
+
+  $ cd /var/www/eidaws/routing/1
+  $ tar xvzf /path/to/tarfile.tgz
+
+This location will depend on the location of the root (in the file system)
+for your web server.

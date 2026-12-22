@@ -1,0 +1,45 @@
+---
+title: "Configuration"
+guide-section: "Installation"
+---
+
+The configuration file contains two sections up to this moment.
+
+1. Service
+
+`baseURL` should contain the basic URL of the current Routing Service in order
+to be used in the generation of the `application.wadl` method. For instance,
+
+.. code-block:: ini
+
+    baseURL = http://mydomain.dom/eidaws/routing/1
+
+The variable `info` specifies the string
+that the ``config`` method from the service should return.
+
+`verbosity` controls the amount of output send to the logging system depending
+of the importance of the messages. A number is expected ranging from 1 to 4,
+meaning: 1: Error, 2: Warning, 3: Info and 4: Debug.
+
+`synchronize` specifies the remote servers from which more routes should be
+imported. This is explained in detail in
+:ref:`Importing remote routes<importing_remote_routes>`.
+
+`allowoverlap` determines whether the routes imported from other services can
+overlap the ones already present. In case this is set to ``false`` and an
+overlapping route is found, the Route will be discarded with an error message
+in the log. When it is set to ``true``, the Route will be still included, but
+the resulting data could be inconsistent.
+
+.. _service_configuration:
+
+.. code-block:: ini
+
+    [Service]
+    baseURL = http://mydomain.dom/eidaws/routing/1
+    info = Routing information from the Arclink Server at GEOFON.
+       All the routes related to EIDA are supposed to be available here.
+    verbosity = 3
+    synchronize = SERVER2, http://server2/eidaws/routing/1
+        SERVER3, http://server3/eidaws/routing/1
+    allowoverlap = true
