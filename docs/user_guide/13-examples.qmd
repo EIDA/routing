@@ -3,28 +3,200 @@ title: "Examples"
 guide-section: "Running the Service"
 ---
 
-In the case of performing a request via the ``GET`` method, the parameters
-must be given in the usual way. Namely, ::
+## Using GET requests
 
- http://server_url?key1=value1&key2=value2
+In the first five examples, the `service`, `starttime` and `endtime`
+parameters take their default values. Namely, `dataselect` for the service and
+`Any` for start and end time. Here we show requests to the official EIDA Routing
+Service.
+In the responses below, white space and blank lines have been added for readability,
+but servers do not need to include them.
 
-But in the case that the parameters should be passed via a ``POST`` method,
-the following format is expected. The first lines can be used to pass the
-parameters not related to streams or timewindows (service, format, alternative)
-with one key=value clause per line. For instance, ::
+**1. Where do I get waveforms via dataselect from the station APE belonging**
+     **to network GE?**
 
- service=station
+Request:
+```http request
+https://www.orfeus-eu.org/eidaws/routing/1/query?net=GE&sta=APE
+```
 
-For the six parameters used to select streams and timewindows, one stream/
-timewindow pair is expected per line and the format must be: ::
+Response:
 
- net sta loc cha start end
+```xml
+  <service>
+    <datacenter>
+      <url>https://geofon.gfz.de/fdsnws/dataselect/1/query</url>
+      <params>
+        <loc>*</loc>
+        <end/>
+        <sta>APE</sta>
+        <cha>*</cha>
+        <priority>1</priority>
+        <start>1993-01-01T00:00:00</start>
+        <net>GE</net>
+      </params>
+      <name>dataselect</name>
+    </datacenter>
+  </service>
+```
 
-If there is no defined time window, an empty string should be given as '' or "".
+Waveforms from station APE are available at GFZ. Wildcards are set for location
+and channel parameters. The `end` attribute is undefined because this is a
+permanent station.
 
-.. warning:: The separation of a request in more than one URL/parameters can be
-             avoided by a client who performs an expansion of the wildcards
-             before contacting this service. However, in some complex cases it
-             could also happen that a stream is stored in two different data
-             centers depending on the time window. In this case, it is
-             unavoidable to split the request in more than one data center.
+**2. Where do I get waveforms via dataselect from the HHZ channel of the**
+     **station LIENZ belonging to network CH?**
+
+Request:
+```http request
+https://www.orfeus-eu.org/eidaws/routing/1/query?net=CH&sta=LIENZ&cha=HHZ
+```
+
+Response:
+
+```xml
+  <service>
+    <datacenter>
+      <url>https://eida.ethz.ch/fdsnws/dataselect/1/query</url>
+      <params>
+        <loc>*</loc>
+        <end/>
+        <sta>LIENZ</sta>
+        <cha>HHZ</cha>
+        <priority>1</priority>
+        <start>1980-01-01T00:00:00</start>
+        <net>CH</net>
+      </params>
+      <name>dataselect</name>
+    </datacenter>
+  </service>
+```
+
+Wildcard is set for `location`. HHZ stream from station LIENZ at network CH is
+available at ETH.
+
+**3. Where do I get waveforms via dataselect from the BHZ channel of the**
+     **station BZS belonging to network RO? The response should be provided**
+     **in GET format.**
+
+Request:
+```http request
+https://www.orfeus-eu.org/eidaws/routing/1/query?net=RO&sta=BZS&cha=BHZ&format=get
+```
+
+Response:
+```http request
+https://eida-sc3.infp.ro/fdsnws/dataselect/1/query?sta=BZS&cha=BHZ&net=RO
+```
+
+This stream can be obtained from NIEP and the response can be directly used to
+request the data without the need to parse or interpret it.
+
+**4. Where do I access the "generic" service for the BHZ channel of the**
+     **station BZS belonging to network RO? The response should be provided**
+     **in JSON format.**
+
+Request:
+```http request
+https://www.orfeus-eu.org/eidaws/routing/1/query?net=RO&sta=BZS&cha=BHZ&format=json&service=generic
+```
+
+Response:
+```json
+[
+  {
+    "url": "http://eida-sc3.infp.ro/fdsnws/dataselect/1/query",
+    "params":
+      [{
+        "loc": "*", "end": "", "sta": "BZS", "cha": "BHZ", "priority": 1,
+        "start": "1980-01-01T00:00:00", "net": "RO"
+       }],
+    "name": "generic"
+  }
+]
+```
+The "generic" service for this stream can be accessed at NIEP.
+
+**5. Which address has the dataselect server who serves locally waveforms of**
+     **the first hour of 2014 from the 5E network?**
+
+Request:
+```http request
+https://www.orfeus-eu.org/eidaws/routing/1/query?net=5E&service=dataselect&start=2014-01-01&end=2014-01-01T01:00:00
+```
+
+Response:
+
+```text
+  Error 204 - No Content
+```
+
+No routes can be found, because the network was operational between 2011 and 2013.
+
+**6. Where do I get waveforms via dataselect from 2012-02-02 to 2012-03-02**
+     **from the 4C network? Give me the results ready to do the request via**
+     **a POST method.**
+
+Request:
+```http request
+https://www.orfeus-eu.org/eidaws/routing/1/query?net=4C&start=2012-02-02&end=2012-03-02&format=post
+```
+
+Response:
+```text
+https://ws.resif.fr/fdsnws/dataselect/1/query
+4C KES20 * HHE 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KES20 * HHN 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KES20 * HHZ 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KEA00 * * 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KEA01 * * 2012-02-02T00:00:00 2012-03-02T00:00:00
+
+https://geofon.gfz.de/fdsnws/dataselect/1/query
+4C KES20 * HNE 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KES20 * HNN 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KES20 * HNZ 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KEB10 -- HHZ 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KEB10 -- HHN 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KEB10 -- HHE 2012-02-02T00:00:00 2012-03-02T00:00:00
+
+https://webservices.rm.ingv.it/fdsnws/dataselect/1/query
+4C KER02 * * 2012-02-02T00:00:00 2012-03-02T00:00:00
+4C KES02 * * 2012-02-02T00:00:00 2012-03-02T00:00:00
+
+```
+
+The data from this network is distributed among the three institutions.
+However, only some lines are shown as an example for each data center. The
+real answer is much longer.
+
+## Using POST requests
+
+In the following examples, the request will be sent to the endpoint
+(usually https://www.orfeus-eu.org/eidaws/routing/1/query) and we show only the
+body that you need to send in order to build the request.
+
+**7. Get routing information to miniseed data from CH network. The response should be in `post` format.**
+
+Request body:
+```text
+format=post
+
+CH * * * * *
+```
+
+**8. Get routing information to miniseed data from station GE.APE. The response should be in `json` format.**
+
+Request body:
+```text
+format=json
+
+GE APE * * * *
+```
+
+**9. Get routing information to metadata about station FR.ABJF. The response should be in `xml` format,**
+**which is the default.**
+
+Request body:
+```text
+FR ABJF * * * *
+```
